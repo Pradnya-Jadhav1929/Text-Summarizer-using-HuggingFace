@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Text Summarizer</title>
+    <style>
+        body {
+            background-color: rgb(240, 223, 209);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-family: "Sansita", sans-serif;
+        }
+
+        .container {
+            min-height: 400px;
+            width: 550px;
+            box-sizing: border-box;
+            border-radius: 8px;
+            background-color: white;
+            box-shadow: 2px 2px 10px rgb(182, 146, 115);
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            margin: 30px auto;
+        }
+
+        h1 {
+
+            color: rgb(249, 106, 34);
+            text-align: center;
+            margin: 0;
+            padding: 0;
+
+        }
+
+        h3 {
+
+            color: rgb(0, 0, 0);
+            text-align: center;
+            margin: 0;
+            padding: 0;
+        }
+
+        textarea {
+            height: 180px;
+            width: 550px;
+            resize: none;
+        }
+
+        button:active {
+            background-color: rgb(208, 95, 2);
+            cursor: pointer;
+
+        }
+
+        textarea {
+            height: 180px;
+            width: 100%;
+            box-sizing: border-box;
+            resize: none;
+            color: rgb(59, 57, 57);
+        }
+
+        form {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            padding-top: 5px;
+            padding-bottom: 5px;
+        }
+
+        button {
+            height: 45px;
+            width: 100%;
+            box-sizing: border-box;
+            background-color: rgb(255, 135, 74);
+            margin: 5px;
+            color: rgb(255, 255, 255);
+            font-weight: bold;
+            border-radius: 5px;
+            border-color: rgb(255, 135, 74);
+            cursor: pointer;
+        }
+
+        #summary {
+            width: 100%;
+            box-sizing: border-box;
+            background-color: rgb(250, 192, 145);
+            border-radius: 5px;
+            padding: 10px;
+            margin-top: 5px;
+        }
+        #summary textarea {
+            height: 60px;
+            width: 100%;
+            box-sizing: border-box;
+            resize: none;
+            overflow-y: auto;
+            overflow-x: hidden;
+            background-color: transparent;
+            color: black;
+            font-family: Arial, sans-serif;
+            font-size: 14px;
+            font-weight: bold;
+            border: 1px solid rgb(220, 170, 130);
+            border-radius: 5px;
+        }
+        #summary h3 {
+            text-align: center;
+            margin: 0;
+            padding: 0;
+        }
+        
+</style>
+
+</head>
+<body>
+
+    <div class = "container">
+
+        <div>
+            <h1>Text Summarizer</h1>
+            <h3>using Hugging Face Transformers</h3>
+        </div>
+
+        <form id="summarization-form">
+            <p style="font-size: small; text-align:left;">Enter the text you want to summarize below and click the "Summarize" button.</p>
+            <textarea placeholder="Paste/Enter content here...." id="dialogue-input"></textarea>
+            <button type="submit">Summarize</button>
+        </form>
+
+        
+
+        <div id="summary">
+            <h3>Content Summary</h3>
+            <textarea id="summary-text" readonly placeholder="Your summary will appear here..."></textarea>
+        </div>  
+
+    </div>
+
+
+    <script>
+        
+        document.getElementById("summarization-form").addEventListener("submit", async (e) => {
+                    e.preventDefault();
+                
+                    const dialogueInput = document.getElementById("dialogue-input");
+                    const summaryText = document.getElementById("summary-text");
+                    const submitButton = e.target.querySelector("button");
+
+                    const dialogue = dialogueInput.value.trim();
+                    if (!dialogue) return;
+                
+                    summaryText.value = "Processing...";
+                    submitButton.disabled = true;
+                
+                    try {
+                        const response = await fetch("/summarize/", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({ dialogue }),
+                        });
+                
+                        if (!response.ok) {
+                            throw new Error(`Server error: ${response.status}`);
+                        }
+                
+                        const data = await response.json();
+                        summaryText.value = data.summary || "No summary returned.";
+                    } catch (err) {
+
+                        summaryText.value = `Error: ${err.message}`;
+                    } finally {
+                        
+                        submitButton.disabled = false;
+                    }
+                });
+    </script>
+</body>
+</html>
