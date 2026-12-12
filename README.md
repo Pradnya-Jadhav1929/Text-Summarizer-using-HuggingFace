@@ -19,6 +19,7 @@ Technologies Used
 - PyTorch
   
 Model
+
 The trained model is hosted on Hugging Face and loaded directly by the application.
 Hugging Face Model: https://huggingface.co/pradnya-jadhav/text-summarizer-t5
 
